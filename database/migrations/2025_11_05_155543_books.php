@@ -17,6 +17,7 @@ return new class extends Migration
             $table->string('author');
             $table->integer('published_year');
             $table->timestamps();
+            $table->string('cover_image')->nullable();
         });
     }
 

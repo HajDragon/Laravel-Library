@@ -5,6 +5,10 @@ namespace App\Filament\Resources\Books;
 use App\Filament\Resources\Books\Pages\ManageBooks;
 use App\Models\Book;
 use BackedEnum;
+use Filament\Forms\Components\FileUpload;
+use Filament\Support\Enums\Size;
+use Filament\Tables\Columns\ImageColumn;
+use Filament\Infolists\Components\ImageEntry;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
@@ -17,6 +21,7 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Validation\Rules\Unique;
 
 class BookResource extends Resource
 {
@@ -29,12 +34,33 @@ class BookResource extends Resource
         return $schema
             ->components([
                 TextInput::make('title')
-                    ->required(),
+                    ->required()
+                    ->minLength(3)
+                    ->maxLength(255)
+                    ->unique(Book::class, 'title', ignoreRecord: true),
+                    
                 TextInput::make('author')
-                    ->required(),
+                    ->required()
+                    ->minLength(2)
+                    ->maxLength(255),
+                    
                 TextInput::make('published_year')
                     ->required()
-                    ->numeric(),
+                    ->numeric()
+                    ->minValue(1800)
+                    ->maxValue(2025),
+                    
+                FileUpload::make('cover_image')
+                ->directory('book-covers')
+                ->disk('public')
+                ->label('Cover Image')
+                ->visibility('public')
+                ->previewable()
+                ->openable()
+                ->imageEditor()
+                ->maxSize(2048)
+                ->image(),
+                
             ]);
     }
 
@@ -46,17 +72,23 @@ class BookResource extends Resource
                 TextEntry::make('author'),
                 TextEntry::make('published_year')
                     ->numeric(),
+                    
                 TextEntry::make('created_at')
                     ->dateTime(),
                 TextEntry::make('updated_at')
                     ->dateTime(),
-            ]);
+
+                ImageEntry::make('cover_image')
+                ->disk('public')
+                
+                        ]);
     }
 
     public static function table(Table $table): Table
     {
         return $table
             ->columns([
+                    
                 TextColumn::make('title')
                     ->searchable(),
                 TextColumn::make('author')
@@ -72,6 +104,9 @@ class BookResource extends Resource
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
+                ImageColumn::make('cover_image')
+                ->disk('public')
+                ->rounded()
             ])
             ->filters([
                 //
@@ -80,7 +115,6 @@ class BookResource extends Resource
                 ViewAction::make(),
                 EditAction::make(),
                 DeleteAction::make(),
-            
             ])
             ->toolbarActions([
                 BulkActionGroup::make([

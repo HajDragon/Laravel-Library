@@ -28,10 +28,7 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
-                ->middleware([
-                    'isAdmin',
-                ])
-                ->registration()
+            ->registration()
                 ->passwordReset()
                 ->emailVerification()
                 ->emailChangeVerification()
@@ -64,6 +61,7 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->authMiddleware([
                 Authenticate::class,
+                'isAdmin',
             ]);
         
     

@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use PhpParser\Node\Stmt\ElseIf_;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -18,8 +19,9 @@ class EnsureUserIsAdmin
     {
         $user = $request->user();
 
-        if (! $user || ! ($user->isAdmin ?? $user->is_admin ?? false)) {
-            abort(403, 'Forbidden.');
+
+        if (! ($user->isAdmin ?? false)) {
+                return redirect()->route('login');
         }
 
         return $next($request);
